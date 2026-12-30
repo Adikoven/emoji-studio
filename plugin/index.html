@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <!-- ===================== MAIN VIEW ===================== -->
+  <div id="mainView" class="view">
+    <div class="toolbar">
+      <div class="searchWrap">
+        <input id="search" type="text" placeholder="Search emojis… (e.g. sad, fire, 😂)" title="Type a word, an emoji, or a :shortcode:. Enter inserts the first result.">
+        <div id="clearSearch" class="iconBtn small" title="Clear search">✕</div>
+      </div>
+      <select id="styleSelect" title="Emoji style"></select>
+      <div id="gearBtn" class="iconBtn" title="Settings"><img src="icons/gear.png" width="16" height="16"></div>
+    </div>
+
+    <div class="toolbar2">
+      <div id="cats" class="cats"></div>
+    </div>
+    <div class="toolbar3">
+      <div id="tones" class="tones" title="Skin tone"></div>
+      <div id="animToggle" class="chip" title="Show only animated emojis (Noto Animated, GIF)">▶ Animated</div>
+      <div id="count" class="count"></div>
+    </div>
+
+    <div id="collectionBar" class="collectionBar hidden">
+      <select id="collectionSelect" title="Choose a collection"></select>
+      <div id="newCollection" class="btn" title="Create a new collection">New</div>
+      <div id="importImages" class="btn" title="Import your own PNG / GIF / JPG images into this collection">Import images…</div>
+      <div id="renameCollection" class="btn" title="Rename this collection">Rename</div>
+      <div id="deleteCollection" class="btn danger" title="Delete this collection (your image files are kept on disk)">Delete</div>
+    </div>
+    <div id="nameBar" class="nameBar hidden">
+      <input id="nameInput" type="text" placeholder="Collection name">
+      <div id="nameOk" class="btn primary">OK</div>
+      <div id="nameCancel" class="btn">Cancel</div>
+    </div>
+
+    <div id="gridWrap" class="gridWrap">
+      <div id="grid" class="grid"><div id="spacer" class="spacer"></div></div>
+      <div id="empty" class="empty hidden"></div>
+      <div id="loading" class="loading">
+        <div id="loadingText">Loading emoji library…</div>
+        <div id="retryBtn" class="btn primary hidden">Retry</div>
+      </div>
+    </div>
+
+    <div class="preview" id="preview">
+      <div class="pvImgWrap"><img id="pvImg" width="56" height="56"></div>
+      <div class="pvInfo">
+        <div id="pvName" class="pvName">Hover an emoji</div>
+        <div id="pvMeta" class="pvMeta">Double-click to place at the playhead · drag to the timeline</div>
+      </div>
+      <div class="pvActions">
+        <div id="pvFav" class="iconBtn" title="Add to favourites">☆</div>
+        <div id="pvCollect" class="iconBtn" title="Add to the current collection">＋</div>
+        <div id="pvImport" class="iconBtn" title="Import into the Project panel only (no timeline edit)"><img src="icons/bin.png" width="16" height="16"></div>
+        <div id="pvInsert" class="btn primary" title="Place at the playhead (same as double-click)">Insert</div>
+      </div>
+    </div>
+    <div id="status" class="status"></div>
+  </div>
+
+  <!-- ===================== ONE-TIME SETUP ===================== -->
+  <div id="setupView" class="view hidden">
+    <div class="setupBody">
+      <div class="setupTitle">Welcome to Emoji Studio</div>
+      <div class="setupText">One quick step: choose where Emoji Studio should keep the emoji images you add to your videos. Your Premiere projects will link to these files, so pick a place you won't delete.</div>
+      <div class="setupText"><b>Recommended:</b> click the button and choose your user folder (for example <i>C:\Users\&lt;your name&gt;</i>) or <i>Documents</i>. Emoji Studio creates an “Emoji Studio” folder inside it. You only do this once.</div>
+      <div class="btnRow"><div id="setupChoose" class="btn primary">Choose folder…</div></div>
+      <div class="setupText small">Or <span id="setupInternal" class="link">use Emoji Studio's internal folder</span> (works too, but those files are removed if you ever uninstall the plugin, which can break old projects).</div>
+      <div id="setupMsg" class="setupMsg"></div>
+    </div>
+  </div>
+
+  <!-- ===================== SETTINGS VIEW ===================== -->
+  <div id="settingsView" class="view hidden">
+    <div class="settingsHeader">
+      <div id="backBtn" class="btn">‹ Back</div>
+      <div class="settingsTitle">Emoji Studio Settings</div>
+    </div>
+    <div class="settingsBody">
+      <div class="section">Placement</div>
+      <div class="row"><div class="lbl">Default style</div><select id="setStyle"></select></div>
+      <div class="row"><div class="lbl">Clip duration</div>
+        <div class="stepper"><div id="dec_duration" class="btn step" title="Shorter">−</div><div id="setDurationVal" class="val"></div><div id="inc_duration" class="btn step" title="Longer">+</div></div></div>
+      <div class="row"><div class="lbl">Emoji size</div>
+        <div class="stepper"><div id="dec_size" class="btn step" title="Smaller">−</div><div id="setSizeVal" class="val"></div><div id="inc_size" class="btn step" title="Bigger">+</div></div></div>
+      <div class="hint">Size is a percentage of the frame's shorter side, so it looks the same in horizontal and vertical sequences.</div>
+      <div class="row"><div class="lbl">Target video track</div><select id="setTrack"></select></div>
+      <div class="hint">Automatic picks the lowest track above your footage that is empty at the playhead. Existing clips are never overwritten — if the chosen track is busy, the next free track is used. Emoji Studio never adds tracks; if all are busy, use Sequence › Add Tracks.</div>
+
+      <div class="section">Display</div>
+      <div class="row"><div class="lbl">Thumbnail size</div>
+        <div class="stepper"><div id="dec_thumb" class="btn step" title="Smaller thumbnails">−</div><div id="setThumbVal" class="val"></div><div id="inc_thumb" class="btn step" title="Bigger thumbnails">+</div></div></div>
+
+      <div class="section">Storage</div>
+      <div class="row col"><div class="lbl">Emoji media folder (used by your Premiere projects)</div>
+        <div id="setStorage" class="pathBox"></div>
+        <div class="btnRow"><div id="changeStorage" class="btn">Change…</div></div></div>
+      <div class="hint">Emojis you place are copied here once and reused. Keep this folder — saved projects link to these files. Changing it only affects new placements; custom images and packs stay in the old folder.</div>
+
+      <div class="section">Import emoji packs you own</div>
+      <div class="hint">Import a folder of emoji images you are licensed to use (for example an Apple or WhatsApp set). Files must be named by code point (e.g. <i>1f602.png</i>, <i>emoji_u1f602.png</i>) or by the emoji itself (<i>😂.png</i>). The pack becomes a new style in the style menu.</div>
+      <div class="nameRow"><input id="packName" type="text" placeholder="Pack name, e.g. Apple"><div id="importPack" class="btn primary">Choose folder…</div></div>
+      <div id="packList" class="packList"></div>
+
+      <div class="section">Data</div>
+      <div class="btnRow"><div id="clearRecents" class="btn">Clear recent emojis</div><div id="clearFavs" class="btn danger">Clear favourites</div></div>
+
+      <div class="section">About</div>
+      <div id="about" class="about"></div>
+    </div>
+  </div>
+
+  <script src="js/search.js"></script>
+  <script src="js/pak.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/premiere.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
