@@ -1,0 +1,10 @@
+# Your own emoji media folder and settings, created by the plugin
+/Emoji Studio/
+
+# Packaged builds
+*.ccx
+
+# OS files
+Thumbs.db
+desktop.ini
+.DS_Store
